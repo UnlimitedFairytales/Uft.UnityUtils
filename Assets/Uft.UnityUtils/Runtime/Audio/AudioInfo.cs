@@ -10,15 +10,16 @@ namespace Uft.UnityUtils.Audio
     {
         // Static members ======================================================
 
-        public static (int loopStart, int loopLength) GetLoopInfo(string name, Dictionary<string, AudioInfo> audioInfoDict)
+        public static (float defaultClipVolume, int loopStart, int loopLength) GetValues(string name, Dictionary<string, AudioInfo> audioInfoDict)
         {
-            if (audioInfoDict.TryGetValue(name, out var info)) return (info.loopStart, info.loopLength);
-            return (-1, -1);
+            if (audioInfoDict.TryGetValue(name, out var info)) return (info.defaultClipVolume, info.loopStart, info.loopLength);
+            return (1.0f, -1, -1);
         }
 
         // Parameters ==========================================================
 
         public string name = "";
+        public float defaultClipVolume = 1.0f;
         public int loopStart = -1;
         public int loopLength = -1;
     }

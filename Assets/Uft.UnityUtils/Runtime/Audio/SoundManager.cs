@@ -39,20 +39,20 @@ namespace Uft.UnityUtils.Audio
         public void SetMixerSeVolume(float linearValue) => this._core.SetMixerSeVolume(linearValue);
         public void SetMixerVoiceVolume(float linearValue) => this._core.SetMixerVoiceVolume(linearValue);
 
-        public void ChangeBgm(string name, bool isLoop, float volume, float prevFadeOutSeconds, float fadeInSeconds)
+        public void ChangeBgm(string name, bool isLoop = false, float? volume = null, float prevFadeOutSeconds = 0.1f, float fadeInSeconds = 0.1f)
         {
             var clip = this._assetLoadProxy.Load<AudioClip>(name);
-            var (loopStart, loopLength) = AudioInfo.GetLoopInfo(name, this._audioInfoDict);
-            this._core.ChangeBgm(clip, isLoop, volume, prevFadeOutSeconds, fadeInSeconds, loopStart, loopLength);
+            var (defaultClipVolume, loopStart, loopLength) = AudioInfo.GetValues(name, this._audioInfoDict);
+            this._core.ChangeBgm(clip, isLoop, volume ?? defaultClipVolume, prevFadeOutSeconds, fadeInSeconds, loopStart, loopLength);
         }
 
         public void StopBgm(float fadeOutSeconds) => this._core.StopBgm(fadeOutSeconds);
 
-        public void PlaySe(string name, bool isLoop, float volume)
+        public void PlaySe(string name, bool isLoop = false, float? volume = null)
         {
             var clip = this._assetLoadProxy.Load<AudioClip>(name);
-            var (loopStart, loopLength) = AudioInfo.GetLoopInfo(name, this._audioInfoDict);
-            this._core.PlaySe(clip, isLoop, volume, loopStart, loopLength);
+            var (defaultClipVolume, loopStart, loopLength) = AudioInfo.GetValues(name, this._audioInfoDict);
+            this._core.PlaySe(clip, isLoop, volume ?? defaultClipVolume, loopStart, loopLength);
         }
 
         public void StopSe(float fadeOutSeconds, string? name = null)
@@ -61,11 +61,11 @@ namespace Uft.UnityUtils.Audio
             this._core.StopSe(fadeOutSeconds, clip);
         }
 
-        public void PlayVoice(string name, bool isLoop, float volume)
+        public void PlayVoice(string name, bool isLoop = false, float? volume = null)
         {
             var clip = this._assetLoadProxy.Load<AudioClip>(name);
-            var (loopStart, loopLength) = AudioInfo.GetLoopInfo(name, this._audioInfoDict);
-            this._core.PlayVoice(clip, isLoop, volume, loopStart, loopLength);
+            var (defaultClipVolume, loopStart, loopLength) = AudioInfo.GetValues(name, this._audioInfoDict);
+            this._core.PlayVoice(clip, isLoop, volume ?? defaultClipVolume, loopStart, loopLength);
         }
 
         public void StopVoice(float fadeOutSeconds, string? name = null)
