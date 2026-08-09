@@ -15,31 +15,26 @@ namespace Uft.UnityUtils.Samples.SaveSample
             var path = Path.Combine(Application.persistentDataPath, SaveApiStandalone.EDITOR_SAVE_DATA_NAME);
 
             var saveSerializer = new SaveSerializer<SaveData>(4096); // 4K bytes
-            using var saveApi = new SaveApiStandalone();
+            var saveManager = new SaveManager<SaveData>(saveSerializer);
 
-            // Initialize
-            var emptyData = saveSerializer.Serialize(new SaveData());
-            saveApi.EnsureInitialized(path, emptyData);
-
-            // Read
-            var payload = saveApi.ReadRaw(path);
-            var saveData = saveSerializer.Deserialize(payload);
-            DevLog.Log($"SaveData={saveData}");
+            // EnsureInitialized / Read
+            saveManager.TryLoadOrCreate();
+            DevLog.Log($"SaveData={saveManager.SaveDataCache}");
 
             // Update
-            saveData.stage++;
-            if (saveData.items.Contains("sword"))
+            saveManager.SaveDataCache.stage++;
+            if (saveManager.SaveDataCache.items.Contains("sword"))
             {
-                saveData.items.Add("potion");
+                saveManager.SaveDataCache.items.Add("potion");
             }
             else
             {
-                saveData.items.Add("sword");
+                saveManager.SaveDataCache.items.Add("sword");
             }
 
             // Write
-            payload = saveSerializer.Serialize(saveData);
-            saveApi.WriteRaw(path, payload);
+            saveManager.TrySave();
+            DevLog.Log($"SaveData={saveManager.SaveDataCache}");
         }
     }
 
