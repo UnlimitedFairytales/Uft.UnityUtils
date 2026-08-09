@@ -11,7 +11,7 @@ namespace Uft.UnityUtils.Save
         public const string EDITOR_SAVE_DATA_NAME = "EditorSaveData.dat";
         static readonly DevLogWithTag DevLog = new("[" + nameof(SaveApiStandalone) + "]");
 
-        public void Initialize(string filePath, byte[] emptyData)
+        public void EnsureInitialized(string filePath, byte[] emptyData)
         {
             if (!File.Exists(filePath))
             {

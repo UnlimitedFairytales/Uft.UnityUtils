@@ -14,16 +14,16 @@ namespace Uft.UnityUtils.Samples.SaveSample
         {
             var path = Path.Combine(Application.persistentDataPath, SaveApiStandalone.EDITOR_SAVE_DATA_NAME);
 
-            var saveConverter = new SaveConverter<SaveData>(4096); // 4K bytes
+            var saveSerializer = new SaveSerializer<SaveData>(4096); // 4K bytes
             using var saveApi = new SaveApiStandalone();
 
             // Initialize
-            var emptyData = saveConverter.Serialize(new SaveData());
-            saveApi.Initialize(path, emptyData);
+            var emptyData = saveSerializer.Serialize(new SaveData());
+            saveApi.EnsureInitialized(path, emptyData);
 
             // Read
             var payload = saveApi.ReadRaw(path);
-            var saveData = saveConverter.Deserialize(payload);
+            var saveData = saveSerializer.Deserialize(payload);
             DevLog.Log($"SaveData={saveData}");
 
             // Update
@@ -38,7 +38,7 @@ namespace Uft.UnityUtils.Samples.SaveSample
             }
 
             // Write
-            payload = saveConverter.Serialize(saveData);
+            payload = saveSerializer.Serialize(saveData);
             saveApi.WriteRaw(path, payload);
         }
     }
