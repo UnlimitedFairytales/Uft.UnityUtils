@@ -14,7 +14,7 @@ namespace Uft.UnityUtils
             if (timer >= interval)
             {
                 var fps = frameCount / timer;
-                timer -= interval;
+                timer = 0f;
                 frameCount = 0;
 
                 long totalReserved = Profiler.GetTotalReservedMemoryLong() / (1024 * 1024);
