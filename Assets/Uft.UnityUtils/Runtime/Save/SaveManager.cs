@@ -15,6 +15,10 @@ namespace Uft.UnityUtils.Save
         ReadFailed,
         /// <summary>デシリアライズ失敗（破損ファイルetc.）</summary>
         CorruptedData,
+        /// <summary>現在のアプリでは対応していないセーブバージョン</summary>
+        UnsupportedVersion,
+        /// <summary>旧バージョンからのMigration失敗</summary>
+        MigrationFailed,
     }
 
     public class SaveManager<TSaveData> where TSaveData : new()
@@ -22,18 +26,20 @@ namespace Uft.UnityUtils.Save
         static readonly DevLogWithTag DevLog = new("[" + nameof(SaveManager<TSaveData>) + "]");
 
         readonly ISaveSerializer<TSaveData> _saveSerializer;
+        readonly int _currentVersion;
         readonly string _filePath;
         readonly ISaveApi _saveApi;
         readonly byte[] _emptyRawData;
 
         TSaveData? _saveDataCache; public TSaveData? SaveDataCache => this._saveDataCache;
 
-        public SaveManager(ISaveSerializer<TSaveData> saveSerializer, string? filePath = null, ISaveApi? saveApi = null)
+        public SaveManager(ISaveSerializer<TSaveData> saveSerializer, int currentVersion = 1, string? filePath = null, ISaveApi? saveApi = null)
         {
             this._saveSerializer = saveSerializer;
+            this._currentVersion = currentVersion;
             this._filePath = filePath!;
             this._saveApi = saveApi!;
-            this._emptyRawData = this._saveSerializer.Serialize(new TSaveData());
+            this._emptyRawData = this._saveSerializer.Serialize(new TSaveData(), currentVersion);
 
 #if UNITY_EDITOR_WIN || UNITY_EDITOR_OSX
             this._filePath ??= Path.Combine(Application.persistentDataPath, SaveApiStandalone.EDITOR_SAVE_DATA_NAME);
@@ -76,8 +82,18 @@ namespace Uft.UnityUtils.Save
 
             try
             {
-                this._saveDataCache = this._saveSerializer.Deserialize(rawData);
+                this._saveDataCache = this._saveSerializer.Deserialize(rawData, this._currentVersion);
                 return LoadResult.Success;
+            }
+            catch (UnsupportedSaveVersionException ex)
+            {
+                DevLog.LogException(ex);
+                return LoadResult.UnsupportedVersion;
+            }
+            catch (SaveMigrationException ex)
+            {
+                DevLog.LogException(ex);
+                return LoadResult.MigrationFailed;
             }
             catch (Exception ex)
             {
@@ -115,7 +131,7 @@ namespace Uft.UnityUtils.Save
 
             try
             {
-                var rawData = this._saveSerializer.Serialize(this._saveDataCache);
+                var rawData = this._saveSerializer.Serialize(this._saveDataCache, this._currentVersion);
                 this._saveApi.WriteRaw(this._filePath, rawData);
                 return true;
             }
